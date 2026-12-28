@@ -87,6 +87,27 @@ pub fn notify(_app: &tauri::AppHandle, title: &str, body: &str, sound: bool) -> 
     Err("powiadomienia działają tylko w StormBOX.app".into())
 }
 
+/// Shows `n` on the app icon; zero removes the number.
+pub fn badge(window: &tauri::WebviewWindow, n: i64) -> CmdResult<()> {
+    let set = |w: &tauri::WebviewWindow, n: i64| w.set_badge_count((n > 0).then_some(n));
+    #[cfg(target_os = "macos")]
+    if mac::in_bundle() {
+        use std::sync::atomic::{AtomicI64, Ordering};
+        // The answer to the permission question can come after the number has changed.
+        static LATEST: AtomicI64 = AtomicI64::new(0);
+        LATEST.store(n, Ordering::SeqCst);
+        if n > 0 {
+            let window = window.clone();
+            mac::allow_badge(move || {
+                if let Err(e) = set(&window, LATEST.load(Ordering::SeqCst)) {
+                    eprintln!("StormBOX: liczba na ikonie: {e}");
+                }
+            });
+        }
+    }
+    set(window, n).map_err(err)
+}
+
 #[cfg(not(target_os = "macos"))]
 pub fn notify(app: &tauri::AppHandle, title: &str, body: &str, sound: bool) -> CmdResult<()> {
     use tauri_plugin_notification::NotificationExt;
@@ -131,6 +152,26 @@ mod mac {
         }
     }
 
+    /// Everything StormBOX uses. macOS hides the number on the Dock icon of an app that asked
+    /// for notifications without `Badge`.
+    fn permissions() -> UNAuthorizationOptions {
+        UNAuthorizationOptions::Alert
+            | UNAuthorizationOptions::Sound
+            | UNAuthorizationOptions::Badge
+    }
+
+    /// Asks for permission the first time, then calls `done` if it was given.
+    pub fn allow_badge(done: impl Fn() + Send + 'static) {
+        let answered = RcBlock::new(move |granted: Bool, error: *mut NSError| {
+            log("zgoda na liczbę na ikonie", error);
+            if granted.as_bool() {
+                done();
+            }
+        });
+        UNUserNotificationCenter::currentNotificationCenter()
+            .requestAuthorizationWithOptions_completionHandler(permissions(), &answered);
+    }
+
     /// Asks for permission the first time (macOS remembers the answer), then shows the message.
     pub fn notify(title: &str, body: &str, sound: bool) {
         let (title, body) = (title.to_owned(), body.to_owned());
@@ -154,9 +195,6 @@ mod mac {
                 .addNotificationRequest_withCompletionHandler(&request, Some(&added));
         });
         UNUserNotificationCenter::currentNotificationCenter()
-            .requestAuthorizationWithOptions_completionHandler(
-                UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound,
-                &answered,
-            );
+            .requestAuthorizationWithOptions_completionHandler(permissions(), &answered);
     }
 }

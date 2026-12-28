@@ -266,7 +266,7 @@ fn update_badge(window: tauri::WebviewWindow, state: State<AppState>, on: bool) 
     } else {
         0
     };
-    window.set_badge_count((n > 0).then_some(n)).map_err(err)
+    system::badge(&window, n)
 }
 
 #[tauri::command]
