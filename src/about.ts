@@ -35,7 +35,7 @@ function build(): HTMLDialogElement {
   const copy = el("p", "text-[11px] text-slate-500 text-center mt-1");
   const repo = el("p", "text-[11px] text-slate-500 text-center mt-1 select-text", REPO_URL);
   const actions = el("div", "flex justify-center mt-3");
-  const close = el("button", "about-close px-3 py-1.5 rounded bg-blue-600 text-xs font-medium");
+  const close = el("button", "px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium");
   close.type = "button";
   close.addEventListener("click", () => d.close());
   actions.append(close);
