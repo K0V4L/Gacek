@@ -117,6 +117,9 @@ body {
   color: var(--color-slate-800);
 }
 .update-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+/* „Zamknij” w oknie „O programie”: pomarańczowy z ciemnym napisem, jaśniejszy po najechaniu. */
+.about-close { background: #ff8a2b; color: #0b1026; }
+.about-close:hover { background: #ffa559; }
 
 /* Podgląd wiadomości przed wysłaniem (src/compose-preview.ts) */
 .send-preview { width: min(56rem, calc(100vw - 3rem)); height: calc(100vh - 3rem); max-height: none; max-width: none; }
