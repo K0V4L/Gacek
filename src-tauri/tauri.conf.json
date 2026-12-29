@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "StormBOX",
+  "productName": "Gacek",
   "version": "0.98.0",
   "identifier": "pl.k0v4l.batmail",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "StormBOX",
+        "title": "Gacek",
         "width": 1280,
         "height": 820,
         "dragDropEnabled": false,

@@ -385,9 +385,7 @@ fn run_effect(
         }
         Action::RunProgram { path } => {
             if access::sandboxed() {
-                return Err(
-                    "ta wersja StormBOX (z App Store) nie może uruchamiać programów".into(),
-                );
+                return Err("ta wersja Gacka (z App Store) nie może uruchamiać programów".into());
             }
             if !approved.programs.iter().any(|p| p == path) {
                 return Err(format!(

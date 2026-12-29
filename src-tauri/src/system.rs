@@ -1,4 +1,4 @@
-//! What StormBox asks of the system: opening links and files in other apps, notifications and the
+//! What Gacek asks of the system: opening links and files in other apps, notifications and the
 //! "downloaded" mark. On macOS through the system frameworks, not through command line tools, which
 //! the App Sandbox may refuse to start.
 
@@ -40,14 +40,14 @@ pub fn open_file(path: &Path) -> CmdResult<()> {
 }
 
 /// Marks a file as downloaded from the internet, so Gatekeeper checks it before it can run. In the
-/// sandbox macOS marks every file StormBox writes by itself and refuses this call.
+/// sandbox macOS marks every file Gacek writes by itself and refuses this call.
 #[cfg(target_os = "macos")]
 pub fn quarantine(path: &Path) {
     use std::{ffi::CString, os::unix::ffi::OsStrExt};
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let value = format!("0081;{secs:x};StormBOX;");
+    let value = format!("0081;{secs:x};Gacek;");
     let Ok(path) = CString::new(path.as_os_str().as_bytes()) else {
         return;
     };
@@ -71,7 +71,7 @@ pub fn notify(_app: &tauri::AppHandle, title: &str, body: &str, sound: bool) -> 
         return Ok(());
     }
     // `tauri dev` runs the bare program, for which the notification framework only raises an
-    // exception. Release builds always run from StormBox.app.
+    // exception. Release builds always run from Gacek.app.
     if cfg!(debug_assertions) {
         return std::process::Command::new("/usr/bin/osascript")
             .args(["-e", "on run argv"])
@@ -84,7 +84,7 @@ pub fn notify(_app: &tauri::AppHandle, title: &str, body: &str, sound: bool) -> 
             .map(|_| ())
             .map_err(err);
     }
-    Err("powiadomienia działają tylko w StormBOX.app".into())
+    Err("powiadomienia działają tylko w Gacek.app".into())
 }
 
 /// Shows `n` on the app icon; zero removes the number.
@@ -100,7 +100,7 @@ pub fn badge(window: &tauri::WebviewWindow, n: i64) -> CmdResult<()> {
             let window = window.clone();
             mac::allow_badge(move || {
                 if let Err(e) = set(&window, LATEST.load(Ordering::SeqCst)) {
-                    eprintln!("StormBOX: liczba na ikonie: {e}");
+                    eprintln!("Gacek: liczba na ikonie: {e}");
                 }
             });
         }
@@ -148,11 +148,11 @@ mod mac {
     fn log(what: &str, error: *mut NSError) {
         // Safety: null, or an error object that lives for as long as the callback runs.
         if let Some(e) = unsafe { error.as_ref() } {
-            eprintln!("StormBOX: {what}: {}", e.localizedDescription());
+            eprintln!("Gacek: {what}: {}", e.localizedDescription());
         }
     }
 
-    /// Everything StormBOX uses. macOS hides the number on the Dock icon of an app that asked
+    /// Everything Gacek uses. macOS hides the number on the Dock icon of an app that asked
     /// for notifications without `Badge`.
     fn permissions() -> UNAuthorizationOptions {
         UNAuthorizationOptions::Alert

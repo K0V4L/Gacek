@@ -1,4 +1,4 @@
-// What StormBox can show inside the app for a received attachment, and how to show HTML safely.
+// What Gacek can show inside the app for a received attachment, and how to show HTML safely.
 
 export type PreviewKind = "html" | "image" | "pdf" | "text" | "none";
 

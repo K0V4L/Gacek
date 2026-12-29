@@ -2,7 +2,7 @@
 //!
 //! The local cache does not keep the original bytes of a message, so each one is written anew
 //! (RFC 5322 + MIME) from what is stored: headers, plain and HTML text, labels, flags and the
-//! attachments kept on this Mac. Importing the result into StormBox, Thunderbird, Apple Mail or
+//! attachments kept on this Mac. Importing the result into Gacek, Thunderbird, Apple Mail or
 //! The Bat! gives the same message; it is not byte-identical to the copy on the server.
 
 use crate::{addressbook::csv_cell, attachments::safe_filename, store::Store, Error, Result};
@@ -431,7 +431,7 @@ fn boundary(m: &ExportedMessage, part: &str) -> String {
         h ^= u64::from(b);
         h = h.wrapping_mul(0x100_0000_01b3);
     }
-    format!("=_StormBox_{part}_{h:016x}")
+    format!("=_Gacek_{part}_{h:016x}")
 }
 
 /// One message as RFC 5322 bytes with CRLF line ends.

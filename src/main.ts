@@ -877,7 +877,7 @@ const clockTick = singleFlight(async () => {
       const text = fresh.length === 1 ? { title: fresh[0].subject || t("comp.noSubject"), body: fresh[0].note || fromLabel(fresh[0]) }
         : { title: t("rm.many", { n: fresh.length }), body: fresh.map((r) => r.subject || t("comp.noSubject")).slice(0, 4).join("\n") };
       // Without details, as set for new mail. Asked for by the user, a reminder shows even when those are off.
-      await notifier.show(notifySettings.mode === "count" ? { title: "StormBOX", body: t("rm.many", { n: fresh.length }) } : text, notifySettings.sound);
+      await notifier.show(notifySettings.mode === "count" ? { title: "Gacek", body: t("rm.many", { n: fresh.length }) } : text, notifySettings.sound);
       await backend.remindersNotified();
       await loadReminders();
     } else if (before) renderDueReminders();
@@ -1663,7 +1663,7 @@ async function inlineImages(m: StoredMessage, attachments: AttachmentList | null
 function mountMessageFrame(doc: string, title: string): void {
   const frame = document.createElement("iframe");
   frame.className = "msg-frame";
-  // Without allow-scripts nothing in the message runs; same origin lets StormBox measure the
+  // Without allow-scripts nothing in the message runs; same origin lets Gacek measure the
   // frame; a clicked link may ask to navigate the window, which the app turns into opening the
   // browser (see allow_navigation in src-tauri).
   frame.setAttribute("sandbox", "allow-same-origin allow-top-navigation-by-user-activation");
@@ -3975,7 +3975,7 @@ if (isTauri() && !alone) {
   });
 }
 
-/** macOS notification about new mail in the Inbox; not while StormBox is the window in use. */
+/** macOS notification about new mail in the Inbox; not while Gacek is the window in use. */
 async function announceNewMail(): Promise<void> {
   try {
     const arrivals = await notifier.takeArrivals();

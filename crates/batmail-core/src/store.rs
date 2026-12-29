@@ -53,7 +53,7 @@ CREATE INDEX IF NOT EXISTS idx_messages_folder_uid ON messages(folder_id, uid);
 CREATE TABLE IF NOT EXISTS message_labels (
     message_id INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
     label TEXT NOT NULL,
-    -- v13: 1 = exists only in StormBox, so a sync does not remove it.
+    -- v13: 1 = exists only in Gacek, so a sync does not remove it.
     local INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (message_id, label)
 );
@@ -548,7 +548,7 @@ impl Store {
             )?;
         }
         // v7: last read state seen on the server. A server change is copied to `seen`; when only
-        // the local state differs (read here, or marked read on Gmail by StormBox) it is kept.
+        // the local state differs (read here, or marked read on Gmail by Gacek) it is kept.
         let has_remote_seen = conn
             .prepare("SELECT 1 FROM pragma_table_info('messages') WHERE name = 'remote_seen'")?
             .exists([])?;
@@ -768,7 +768,7 @@ impl Store {
     }
 
     /// UIDNEXT when the folder's first download began: messages below it were in the mailbox
-    /// before StormBox, also when that download takes several attempts. `None`: not known yet.
+    /// before Gacek, also when that download takes several attempts. `None`: not known yet.
     pub fn first_download_end(&self, folder_id: i64) -> Result<Option<u32>> {
         Ok(self.conn.query_row(
             "SELECT backlog_uid FROM folders WHERE id = ?1",
@@ -1773,7 +1773,7 @@ pub fn fts_query(input: &str) -> Option<String> {
 
 impl Store {
     /// Refreshes labels/flags of an already cached message. Returns whether it exists.
-    /// Records that StormBox marked these messages read on the server, leaving the local
+    /// Records that Gacek marked these messages read on the server, leaving the local
     /// read state alone (new mail stays unread here).
     pub fn set_remote_seen(&mut self, account_id: i64, gm_msgids: &[u64]) -> Result<()> {
         let tx = self.conn.transaction()?;

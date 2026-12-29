@@ -1,4 +1,4 @@
-/** "About StormBox" window (Help menu): name, version, runtime and the author line. */
+/** "About Gacek" window (Help menu): name, version, runtime and the author line. */
 import { isTauri } from "@tauri-apps/api/core";
 import { onLangChange, t } from "./i18n";
 
@@ -28,7 +28,7 @@ function build(): HTMLDialogElement {
   logo.src = "/app-icon.png";
   logo.alt = "";
   logo.draggable = false;
-  const name = el("h2", "text-base font-semibold text-slate-800 text-center", "StormBOX");
+  const name = el("h2", "text-base font-semibold text-slate-800 text-center", "Gacek");
   const version = el("p", "text-xs text-slate-600 text-center mb-2");
   const tagline = el("p", "text-xs text-slate-700 text-center mb-3");
   const author = el("p", "text-xs text-slate-700 text-center");
