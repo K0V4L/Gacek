@@ -1,14 +1,14 @@
 //! Access to files and folders the user picked, across restarts, inside the App Sandbox.
 //!
 //! The Mac App Store build runs in the sandbox (`appstore/Entitlements.plist`). There a path chosen
-//! in a system dialog can be used only until StormBox quits. To use it later, the choice is kept as
+//! in a system dialog can be used only until Gacek quits. To use it later, the choice is kept as
 //! a security-scoped bookmark (`file-access.json` in the data folder) and opened again when needed.
 //! Outside the sandbox nothing here does anything: a path is enough.
 
 use crate::CmdResult;
 use std::path::Path;
 
-/// Whether StormBox runs in the App Sandbox (macOS sets this for sandboxed programs only).
+/// Whether Gacek runs in the App Sandbox (macOS sets this for sandboxed programs only).
 pub fn sandboxed() -> bool {
     cfg!(target_os = "macos") && std::env::var_os("APP_SANDBOX_CONTAINER_ID").is_some()
 }
@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn a_picked_folder_opens_again_and_an_unknown_one_does_not() {
-        let dir = std::env::temp_dir().join(format!("stormbox-access-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gacek-access-{}", std::process::id()));
         let picked = dir.join("Folder ł");
         std::fs::create_dir_all(&picked).unwrap();
         // The temporary folder is behind a symbolic link on macOS; dialogs give the real path.

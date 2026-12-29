@@ -421,7 +421,7 @@ fn attachment_bytes(state: State<AppState>, id: i64) -> CmdResult<tauri::ipc::Re
     Ok(tauri::ipc::Response::new(data))
 }
 
-/// Folder for attachments opened in other apps; emptied at every start of StormBox.
+/// Folder for attachments opened in other apps; emptied at every start of Gacek.
 fn opened_dir(data_dir: &std::path::Path) -> std::path::PathBuf {
     data_dir.join("opened-attachments")
 }
@@ -880,7 +880,7 @@ async fn folder_delete(app: tauri::AppHandle, label: String) -> CmdResult<()> {
             let store = state.store.lock().map_err(err)?;
             server_kind(&state.data_dir, &store, account_id)
         };
-        // A label used only in StormBox has nothing to delete on the server.
+        // A label used only in Gacek has nothing to delete on the server.
         on_server(&state.data_dir, kind.as_ref(), |c| {
             if c.list_folders()?.iter().any(|f| f.name == label) {
                 c.delete_folder(&label)?;
@@ -1562,7 +1562,7 @@ async fn create_backup(
         let Some(path) = app
             .dialog()
             .file()
-            .add_filter("StormBOX", &[backup::EXTENSION])
+            .add_filter("Gacek", &[backup::EXTENSION])
             .set_file_name(batmail_core::attachments::safe_filename(&file_name))
             .blocking_save_file()
         else {
@@ -1609,7 +1609,7 @@ async fn pick_backup(app: tauri::AppHandle) -> CmdResult<Option<PickedBackup>> {
         let Some(path) = app
             .dialog()
             .file()
-            .add_filter("StormBOX", &[backup::EXTENSION])
+            .add_filter("Gacek", &[backup::EXTENSION])
             .blocking_pick_file()
         else {
             return Ok(None);
@@ -1731,7 +1731,7 @@ fn open_in_browser(url: &str) -> CmdResult<()> {
 /// What happens when something asks to navigate the main window.
 #[derive(Debug, PartialEq, Eq)]
 enum Navigation {
-    /// StormBox's own pages (and the frames it builds itself).
+    /// Gacek's own pages (and the frames it builds itself).
     App,
     /// A web link from a message: opened in the default browser, the window stays.
     Browser,
@@ -1740,7 +1740,7 @@ enum Navigation {
     Refuse,
 }
 
-/// The origin StormBox is served from. On macOS and Linux that is `tauri://localhost`; only on
+/// The origin Gacek is served from. On macOS and Linux that is `tauri://localhost`; only on
 /// Windows and Android the app lives at `http://tauri.localhost`. Elsewhere such an address in a
 /// message is just a web link: treating it as the app let one click replace the whole window.
 const APP_ON_HTTP_LOCALHOST: bool = cfg!(any(windows, target_os = "android"));
@@ -1768,7 +1768,7 @@ fn classify_navigation(url: &tauri::Url) -> Navigation {
     }
 }
 
-/// The window only ever shows StormBox itself. A link clicked in a message targets the whole window
+/// The window only ever shows Gacek itself. A link clicked in a message targets the whole window
 /// (`target="_top"`, allowed only on a click); that navigation is stopped here and the link goes
 /// to the default browser (http/https) or to the composer (mailto:). Anything else is refused.
 fn allow_navigation(app: &tauri::AppHandle, url: &tauri::Url) -> bool {
@@ -1829,7 +1829,7 @@ async fn open_composer(
             )
             .into(),
         ),
-        title: "StormBOX".into(),
+        title: "Gacek".into(),
         width: 1000.0,
         height: 720.0,
         min_width: Some(640.0),
@@ -1939,9 +1939,9 @@ fn open_mailbox(dir: &std::path::Path) -> batmail_core::Result<(Store, i64)> {
     Ok((store, account_id))
 }
 
-/// "About StormBOX" in the macOS menu bar.
+/// "About Gacek" in the macOS menu bar.
 #[cfg(target_os = "macos")]
-const ABOUT_MENU: &str = "about-stormbox";
+const ABOUT_MENU: &str = "about-app";
 
 /// The default macOS menu bar, with "About" opening the app's own window (src/about.ts)
 /// instead of the system panel.
@@ -2002,7 +2002,7 @@ pub fn run() {
             let locked = applock::must_ask(&dir)?;
             if !locked && dbcrypt::is_encrypted_file(&db_path(&dir))? {
                 let key = dbkey::load(&dir)?.ok_or(
-                    "Baza StormBOX jest zaszyfrowana, a klucza nie ma w Pęku kluczy. Przywróć kopię zapasową.",
+                    "Baza Gacka jest zaszyfrowana, a klucza nie ma w Pęku kluczy. Przywróć kopię zapasową.",
                 )?;
                 dbcrypt::set_key(Some(key));
             }
@@ -2173,7 +2173,7 @@ pub fn run() {
             set_db_encryption
         ])
         .run(tauri::generate_context!())
-        .expect("error while running StormBOX");
+        .expect("error while running Gacek");
 }
 
 #[cfg(test)]
@@ -2183,7 +2183,7 @@ mod tests {
     };
 
     /// Audit 2026-12-22: a message link to one of the app's *.localhost names used to navigate
-    /// the main window away from StormBox (tests/e2e/audit_navigation_e2e.py shows it live).
+    /// the main window away from Gacek (tests/e2e/audit_navigation_e2e.py shows it live).
     #[test]
     fn message_links_never_take_over_the_window() {
         let nav = |u: &str| classify_navigation(&tauri::Url::parse(u).unwrap());

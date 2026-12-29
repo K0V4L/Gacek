@@ -194,14 +194,12 @@ impl Authorization {
                             query_param(query, "code").map(Ok)
                         };
                     let (status, body) = match &result {
-                        Some(Ok(_)) => {
-                            ("200 OK", "Zalogowano w StormBOX. Możesz zamknąć tę kartę.")
-                        }
-                        Some(Err(_)) => ("200 OK", "Logowanie nie powiodło się. Wróć do StormBOX."),
+                        Some(Ok(_)) => ("200 OK", "Zalogowano w Gacku. Możesz zamknąć tę kartę."),
+                        Some(Err(_)) => ("200 OK", "Logowanie nie powiodło się. Wróć do Gacka."),
                         None => ("404 Not Found", "Nieprawidłowe żądanie."),
                     };
                     let page = format!(
-                        "<!doctype html><meta charset=utf-8><title>StormBOX</title><p>{body}</p>"
+                        "<!doctype html><meta charset=utf-8><title>Gacek</title><p>{body}</p>"
                     );
                     let _ = write!(
                         stream,

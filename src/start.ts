@@ -9,7 +9,7 @@ import { composeTarget } from "./lib/compose-window";
 import { initTheme } from "./theme";
 import { appVersion } from "./updates";
 
-// "About StormBOX" in the macOS menu bar; also while the password is being asked for.
+// "About Gacek" in the macOS menu bar; also while the password is being asked for.
 if (isTauri() && !composeTarget(location.search)) {
   void listen("show-about", async () => showAbout(await appVersion(), runtimeName()));
 }

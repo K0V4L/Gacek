@@ -17,7 +17,7 @@ use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// File extension of StormBox backups (`.tbk` belongs to The Bat!).
+/// File extension of Gacek backups (`.tbk` belongs to The Bat!).
 pub const EXTENSION: &str = "bmbk";
 const FORMAT: &str = "batmail-backup";
 const FORMAT_VERSION: i64 = 1;
@@ -52,7 +52,7 @@ fn invalid(msg: &str) -> Error {
 }
 
 fn not_a_backup() -> Error {
-    invalid("To nie jest kopia zapasowa StormBOX (pliki .tbk nie są obsługiwane)")
+    invalid("To nie jest kopia zapasowa Gacka (pliki .tbk nie są obsługiwane)")
 }
 
 /// `path` with a suffix appended to the file name (`x.sqlite` -> `x.sqlite-wal`).
@@ -257,7 +257,7 @@ fn open_checked(path: &Path, flags: OpenFlags, password: Option<&str>) -> Result
     };
     if newer("format_version", FORMAT_VERSION)? || newer("schema_version", SCHEMA_VERSION)? {
         return Err(invalid(
-            "Kopia pochodzi z nowszej wersji StormBOX; zaktualizuj aplikację",
+            "Kopia pochodzi z nowszej wersji Gacka; zaktualizuj aplikację",
         ));
     }
     let check: String = conn.query_row("PRAGMA quick_check", [], |r| r.get(0))?;
@@ -267,7 +267,7 @@ fn open_checked(path: &Path, flags: OpenFlags, password: Option<&str>) -> Result
     Ok(conn)
 }
 
-/// Checks that `path` is a StormBox backup this version can restore, and says what it holds.
+/// Checks that `path` is a Gacek backup this version can restore, and says what it holds.
 /// A protected backup needs its `password` (else the error is [`PASSWORD_NEEDED`]).
 pub fn inspect(path: &Path, password: Option<&str>) -> Result<BackupInfo> {
     let conn = open_checked(path, OpenFlags::SQLITE_OPEN_READ_ONLY, password)?;
@@ -321,9 +321,9 @@ pub fn prepare_restore(
 }
 
 /// Start of the names of backups made by themselves; the rest is `YYYY-MM-DD-HHMMSS`.
-const AUTO_PREFIX: &str = "StormBOX-auto-";
+const AUTO_PREFIX: &str = "Gacek-auto-";
 /// The same under the app's earlier names; those files still count and get pruned.
-const OLD_AUTO_PREFIXES: [&str; 2] = ["StormBox-auto-", "BatMail-auto-"];
+const OLD_AUTO_PREFIXES: [&str; 3] = ["StormBOX-auto-", "StormBox-auto-", "BatMail-auto-"];
 
 /// File name for an automatic backup made at `stamp` (local time, `YYYY-MM-DD-HHMMSS`).
 pub fn auto_name(stamp: &str) -> Result<String> {
@@ -434,14 +434,15 @@ mod tests {
         let old = [
             format!("BatMail-auto-2026-01-01-080000.{EXTENSION}"),
             format!("StormBox-auto-2026-01-02-080000.{EXTENSION}"),
+            format!("StormBOX-auto-2026-01-03-080000.{EXTENSION}"),
         ];
-        let new = auto_name("2026-01-03-080000").unwrap();
+        let new = auto_name("2026-01-04-080000").unwrap();
         for n in old.iter().chain([&new]) {
             std::fs::write(dir.join(n), b"x").unwrap();
         }
-        assert_eq!(prune_auto(&dir, 2).unwrap(), 1);
-        assert!(!dir.join(&old[0]).exists());
-        assert!(dir.join(&old[1]).exists() && dir.join(&new).exists());
+        assert_eq!(prune_auto(&dir, 2).unwrap(), 2);
+        assert!(!dir.join(&old[0]).exists() && !dir.join(&old[1]).exists());
+        assert!(dir.join(&old[2]).exists() && dir.join(&new).exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -450,9 +451,9 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("batmail-prune-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mine = [
-            "StormBOX-2026-01-01.bmbk",
-            "StormBOX-auto-notatki.bmbk",
-            "StormBOX-auto-2026-01-01-080000.txt",
+            "Gacek-2026-01-01.bmbk",
+            "Gacek-auto-notatki.bmbk",
+            "Gacek-auto-2026-01-01-080000.txt",
         ];
         let auto: Vec<String> = [
             "2026-01-01-080000",
@@ -586,7 +587,7 @@ mod tests {
             .to_string()
             .contains(".tbk"));
 
-        // A StormBox database itself (without the marker) is not a backup either.
+        // A Gacek database itself (without the marker) is not a backup either.
         let db = dir.join("plain.sqlite");
         drop(demo_store(&db));
         assert!(inspect(&db, None).is_err());

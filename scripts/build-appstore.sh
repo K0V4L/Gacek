@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the sandboxed StormBOX and the signed .pkg for App Store Connect. See docs/app-store.md.
+# Builds the sandboxed Gacek and the signed .pkg for App Store Connect. See docs/app-store.md.
 #
 #   APPLE_TEAM_ID             e.g. AB12CD34EF
 #   APPLE_SIGNING_IDENTITY    "Apple Distribution: Name (TEAMID)"
@@ -27,7 +27,7 @@ npm run tauri build -- --bundles app --target universal-apple-darwin \
   --config src-tauri/tauri.appstore.conf.json \
   --config "{\"bundle\":{\"macOS\":{\"entitlements\":\"$out/Entitlements.plist\"}}}"
 
-app=target/universal-apple-darwin/release/bundle/macos/StormBOX.app
+app=target/universal-apple-darwin/release/bundle/macos/Gacek.app
 codesign --verify --strict --verbose=2 "$app"
-xcrun productbuild --sign "$APPLE_INSTALLER_IDENTITY" --component "$app" /Applications "$out/StormBOX-$version.pkg"
-echo "Gotowe: $out/StormBOX-$version.pkg"
+xcrun productbuild --sign "$APPLE_INSTALLER_IDENTITY" --component "$app" /Applications "$out/Gacek-$version.pkg"
+echo "Gotowe: $out/Gacek-$version.pkg"
